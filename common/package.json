@@ -1,0 +1,10 @@
+{
+  "name": "@sweep/common",
+  "version": "1.0.0",
+  "description": "The package containing some utility functions",
+  "main": "./build/src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc --build"
+  }
+}

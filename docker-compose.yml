@@ -1,0 +1,94 @@
+version: "3.5"
+
+networks:
+  sweepsnet:
+
+x-repo-volume:
+  &repo-volume
+  type: bind
+  source: ./
+  target: /app
+
+services:
+  sweep-nest-api:
+    container_name: sweep-nest-api
+    volumes: 
+      - *repo-volume
+    build:
+      context: .
+      dockerfile: ./api/Dockerfile
+    networks:
+      - sweepsnet
+    ports:
+      - 3000:3000
+    environment:
+      NODE_ENV: development
+      AUTH_DISABLE: false
+      JWKS_URI: "https://dev-gmdmgu1m1sbgg2vq.uk.auth0.com/.well-known/jwks.json"
+      SWEEP_DATABASE: "MYSQL"
+      SWEEP_DATABASE_USERNAME: root
+      SWEEP_DATABASE_PASSWORD: example
+      SWEEP_DATABASE_HOST: mysql
+      SWEEP_DATABASE_PORT: 3306
+      ENTRANT_DATABASE: "MYSQL"
+      ENTRANT_DATABASE_USERNAME: root
+      ENTRANT_DATABASE_PASSWORD: example
+      ENTRANT_DATABASE_HOST: mysql
+      ENTRANT_DATABASE_PORT: 3306
+  sweep-client-admin:
+    container_name: sweep-client-admin
+    volumes: 
+      - *repo-volume
+    build:
+      context: .
+      dockerfile: ./client-admin/Dockerfile
+    networks:
+      - sweepsnet
+    ports:
+      - 3006:3006
+  sweep-client-sweep:
+    container_name: sweep-client-sweep
+    volumes: 
+      - *repo-volume
+    build:
+      context: .
+      dockerfile: ./client-sweep/Dockerfile
+    networks:
+      - sweepsnet
+    ports:
+      - 3007:3007
+  mysql:
+    image: mysql
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    environment:
+      MYSQL_DATABASE: sweeps
+      MYSQL_ROOT_PASSWORD: example
+    ports:
+      - 3306:3306
+    networks:
+      - sweepsnet
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+    networks:
+      - sweepsnet
+  # dynamodb:
+  #   command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+  #   image: "amazon/dynamodb-local:latest"
+  #   container_name: dynamodb
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - "./docker/dynamodb:/home/dynamodblocal/data"
+  #   working_dir: /home/dynamodblocal
+  #   networks:
+  #     - sweepsnet
+  # mongo:
+  #   image: mongo
+  #   restart: always
+  #   environment:
+  #     MONGO_INITDB_ROOT_USERNAME: root
+  #     MONGO_INITDB_ROOT_PASSWORD: example

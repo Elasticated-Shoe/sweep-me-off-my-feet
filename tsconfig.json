@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "composite": true
+  },
+  "paths": {
+    "@sweep/api-sweep": ["./api"]
+  },
+  "references": [
+    {
+        "path": "./api"
+    },
+    {
+        "path": "./client-admin"
+    },
+    {
+        "path": "./client-sweep"
+    },
+    {
+        "path": "./common"
+    }
+  ]
+}
